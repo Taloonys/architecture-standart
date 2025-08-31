@@ -17,13 +17,13 @@ System_Boundary(crm_system, "CRM кол-центра") {
     ContainerDb(crm_db, "База данных CRM", "PostgreSQL", "Хранит данные о клиентах и заявках")
 }
 
-System_Boundary(abs_system, "АБС (Ядро банка)") {
+System_Boundary(abs_system, "АБС") {
     Container(abs_api, "API АБС", "Delphi", "Интерфейс для сотрудников бэк-офиса")
     Container(abs_back, "Бэкенд АБС", "Delphi", "Логика хранения и управления заявками")
     ContainerDb(abs_db, "База данных АБС", "Oracle", "Счета, клиенты, договора")
-    Container(abs_query_queue, "Контролер read-only запросов", "", "Регулятор запросов на чтение")
-    Container(abs_control_queue, "Контролер управляющих запросов", "", "Регулирует поток запросов, имеет систему очередей и воплощает Bulkhead")
 }
+
+Container(brocker, "Брокер сообщений", "Kafka <pub-sub>", "Регулирует и устанавливает в очередь запросы")
 
 System(sms_gateway, "СМС-шлюз", "Сервис банка по отправке SMS")
 System_Ext(telecom_operator, "Телеком оператор", "")
@@ -34,16 +34,15 @@ Rel(telecom_operator, client, "Получает SMS-код")
 Rel(client, ib_front, "Авторизуется, подаёт заявку на депозит", "HTTPS")
 
 Rel(back_office_operator, abs_api, "Обрабатывает заявку из АБС")
-Rel(abs_api, abs_query_queue, "Добавляет запрос в очередь(read)")
-Rel(abs_api, abs_control_queue, "Добавляет запрос в очередь(write)")
-Rel(abs_query_queue, abs_db, "Запрос на чтение.", "ODBC/JDBC")
-Rel(abs_control_queue, abs_db, "Фиксирует заявку", "ODBC/JDBC")
 Rel(call_center_operator, crm_service, "Чтение заявок")
 
-Rel(ib_back, sms_gateway, "Отправляет запрос на SMS-подтверждение", "HTTPS/API")
-Rel(ib_back, abs_api, "Добавляет сообщение в очередь")
+Rel(ib_back, brocker, "Добавляет сообщение в очередь\n(Обновлённый статус заявки)")
+Rel(brocker, ib_back, "Подписывается на очередь\n(Новые заявки, по которым ещё не было вынесено решение с бэка)")
 
-Rel(crm_service, abs_db, "Решение по специальным условиям по заявке", "JDBC")
-Rel(abs_api, sms_gateway, "SMS-уведомление об одобрении депозита", "")
+Rel(abs_api, brocker, "Подписывается на очередь (Заявки)")
+
+Rel(brocker, sms_gateway, "Подписывается на очередь (Запросы на отправку СМС)")
+
+Rel(crm_service, abs_api, "Решение по специальным условиям по заявке", "JDBC")
 
 @enduml

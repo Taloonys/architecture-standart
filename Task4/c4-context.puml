@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(client, "Клиент", "Клиент банка")
+Person(call_operator, "Оператор Кол-центра")
+
+System_Ext(call_center, "Кол-центр", "Телефонное взаимодействие с клиентами")
+
+System(sftp, "SFTP-Сервис", "SFTP-сервер для выгрузки ставок по депозитам")
+
+System_Boundary(bank, "Банковские системы") {
+    System(deposit_service, "Сервис депозитов", "Система управления депозитами")
+}
+
+Rel(client, call_center, "Спрашивает про ставки", "Телефон")
+Rel(call_operator, call_center, "Просматривает информацию по заявкам", "Телефон")
+Rel(call_operator, sftp, "Пуллит актуальные ставки по депозитам", "SFTP")
+Rel(deposit_service, sftp, "Передает актуальны ставки по депозитам", "SFTP")
+
+@enduml

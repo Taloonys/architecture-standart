@@ -23,7 +23,7 @@ System_Boundary(abs_system, "АБС") {
     ContainerDb(abs_db, "База данных АБС", "Oracle", "Счета, клиенты, договора")
 }
 
-Container(brocker, "Брокер сообщений", "Kafka <pub-sub>", "Регулирует и устанавливает в очередь запросы")
+ContainerQueue(brocker, "Брокер сообщений", "Kafka <pub-sub>", "Регулирует и устанавливает в очередь запросы")
 
 System(sms_gateway, "СМС-шлюз", "Сервис банка по отправке SMS")
 System_Ext(telecom_operator, "Телеком оператор", "")

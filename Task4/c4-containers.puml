@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(back_office, "Сотрудник бэк-офиса", "Обрабатывает заявки в АБС")
+
+System_Ext(call_center, "Колл-центр (Партнёр)", "Телефонное взаимодействие с клиентами")
+
+System_Boundary(bank, "Банк Стандарт"){
+    Container(deposit_service, "Сервис депозитов", "", "Генерирует сообщения о финальном формате ставок")
+    ContainerQueue(brocker, "Брокер сообщений", "Kafka", "")
+
+    Container_Boundary(sftp, "SFTP выгрузка файлов партнёрам") {
+        Container(sftp_server, "SFTP-Сервер", "SFTP", "Сервер для экспорта ставок")
+        Container(sftp_api, "API хранилища", "Java Spring Boot", "API для работы c хранилищем")
+        ContainerDb(sftp_storage, "БД эскпортируемых ставок", "S3")
+    }
+}
+
+Rel(deposit_service, brocker, "Отправляет ставки по депозитам", "")
+Rel(sftp_api, brocker, "Подписывается на сообщения", "")
+
+Rel(sftp_server, sftp_storage, "Получает файлы", "")
+Rel(sftp_api, sftp_storage, "Записывает файлы", "")
+
+Rel(back_office, deposit_service, "Выносит решение по ставкам", "")
+
+Rel(call_center, sftp_server, "Пуллит файлы со актуальными ставками по депозитам", "SFTP")
+@enduml

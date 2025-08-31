@@ -1,0 +1,34 @@
+@startuml
+!include <C4/C4_Container>
+
+
+Person(client, "Клиент", "Клиент")
+Person(back_office, "Сотрудник бэк-офиса", "Обрабатывает заявки в АБС")
+Person(call_operator, "Оператор кол-центра", "Обслуживает клиентов через CRM")
+
+System_Boundary(system, "Система открытия депозита") {
+    Container(website, "Сайт", "PHP + React.js", "Интерфейс для работы с клиентами в банке")
+    Container(online_bank, "Интернет-банк", ".NET + MS SQL", "Клиент-серверная система")
+
+    Container(crm, "CRM(кол-центра)", "Java + PostgreSQL", "Оперирует заявками клиентов")
+    Container(abs, "АБС", "Delphi + Oracle", "Автоматизированная банковская система")
+
+    Container(sms_gateway, "СМС-шлюз", "", "Отправка SMS-уведомлений")
+}
+
+System_Ext(telecom_operator, "Телеком-оператор", "Отвечает за сотовую связь")
+
+Rel(client, website, "Подача заявки")
+Rel(client, online_bank, "Открытие депозита")
+
+Rel(website, crm, "Заявка (зашифрованные данные)", "HTTPS")
+Rel(crm, call_operator, "Запрос на звонок клиенту")
+Rel(crm, sms_gateway, "Уведомления")
+
+Rel(online_bank, abs, "Заявка (зашифрованные данные)", "HTTPS")
+Rel(abs, back_office, "Работа с заявкой")
+Rel(abs, sms_gateway, "Уведомления")
+
+Rel(online_bank, sms_gateway, "Запрос на отправку смс-подтверждения", "HTTPS")
+Rel(sms_gateway, telecom_operator, "СМС-взаимодействие с клиентом")
+@enduml
